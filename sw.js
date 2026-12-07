@@ -1,4 +1,4 @@
-const CACHE = 'tryout-skd-cpns-2026-v1.0.0';
+const CACHE = 'tryout-skd-cpns-2026-v1.2.0';
 const ASSETS = [
   './',
   './index.html',
