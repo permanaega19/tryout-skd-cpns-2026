@@ -1,12 +1,8 @@
 Tryout CAT SKD CPNS 2026
-Versi: 1.2.0
+Versi: 1.2.1
 Tanggal: 2026-12-07
 
-Riwayat:
-- 1.2.0 (2026-12-07)
-  · Bank soal 2.500 HOTS (TWK 850 · TIU 750 · TKP 900)
-  · Soal situasi/uraian panjang per aspek resmi Kepmen 674/2026
-  · Tryout penuh tetap 110 soal / 100 menit
-  · Materi Drive X/TikTok + kisi-kisi lengkap + tips/FR
-- 1.1.0 — kisi-kisi lengkap + drive links + bank ~197
-- 1.0.0 — rilis pertama PWA
+- 1.2.1: Mode latihan per aspek tampil + UI rapi PC/HP
+- 1.2.0: Bank 2.500 soal HOTS
+- 1.1.0: Kisi-kisi + drive links
+- 1.0.0: Rilis pertama PWA

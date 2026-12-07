@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <title>Tryout CAT SKD CPNS 2026 v1.2.0</title>
+  <title>Tryout CAT SKD CPNS 2026 v1.2.1</title>
   <style>
     :root {
       --primary: #1e40af;
@@ -100,6 +100,73 @@
     .btn-success { background: var(--success); }
     .btn-danger { background: var(--danger); }
     .btn-sm { padding: 7px 14px; font-size: 0.85rem; }
+
+
+    /* Mode latihan UI */
+    .mode-section { margin: 16px 0; }
+    .mode-section h3 {
+      font-size: 0.95rem; color: #334155; margin: 14px 0 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mode-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .mode-grid .btn {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 140px;
+      text-align: center;
+    }
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .chip {
+      display: block;
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: #1e293b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      line-height: 1.35;
+    }
+    .chip:hover, .chip:active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .chip small {
+      display: block;
+      font-weight: 500;
+      color: #64748b;
+      font-size: 0.72rem;
+      margin-top: 2px;
+    }
+    .chip.twk { border-left: 4px solid #1e40af; }
+    .chip.tiu { border-left: 4px solid #059669; }
+    .chip.tkp { border-left: 4px solid #d97706; }
+    .aspect-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .mode-grid .btn { min-width: 100%; }
+      .chip-grid { grid-template-columns: 1fr 1fr; }
+      .card { padding: 14px; }
+      header h1 { font-size: 1rem; }
+      .container { padding: 8px; }
+      .btn { padding: 12px 16px; }
+    }
 
     /* ===== QUIZ LAYOUT: Kiri soal, Kanan nomor ===== */
     .quiz-layout {
@@ -324,12 +391,12 @@
     <div id="homeScreen">
       <header>
         <h1>Tryout CAT SKD CPNS 2026</h1>
-        <div style="font-size:0.88rem;opacity:0.9">Versi 1.2.0 · Mirip Sistem BKN</div>
+        <div style="font-size:0.88rem;opacity:0.9">Versi 1.2.1 · Mirip Sistem BKN</div>
       </header>
 
       <div class="card home-screen">
         <h2>Latihan Seleksi Kompetensi Dasar
-          <span style="font-size:0.75rem;background:#1e40af;color:#fff;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">v1.2.0</span>
+          <span style="font-size:0.75rem;background:#1e40af;color:#fff;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">v1.2.1</span>
         </h2>
         <p>Aplikasi ini meniru format CAT BKN sesuai <strong>KepmenPANRB No. 674 Tahun 2026</strong>.</p>
 
@@ -350,20 +417,54 @@
           Soal latihan disusun level <strong>HOTS</strong> (analisis & penerapan) sesuai tujuan masing-masing aspek.
         </div>
 
-        <p style="margin:12px 0 8px"><strong>Mode Latihan:</strong></p>
-        <button class="btn" onclick="startTryout('full')">Full Tryout 110 Soal (100 menit)</button>
-        <button class="btn btn-outline" onclick="startTryout('twk')">Hanya TWK</button>
-        <button class="btn btn-outline" onclick="startTryout('tiu')">Hanya TIU</button>
-        <button class="btn btn-outline" onclick="startTryout('tkp')">Hanya TKP</button>
+        <div class="mode-section">
+          <h3>🎯 Tryout Resmi</h3>
+          <div class="mode-grid">
+            <button class="btn" onclick="startTryout('full')">Full Tryout 110 Soal · 100 menit</button>
+          </div>
 
+          <h3>📂 Latihan per Subtes</h3>
+          <div class="mode-grid">
+            <button class="btn btn-outline" onclick="startTryout('twk')">TWK (30 soal)</button>
+            <button class="btn btn-outline" onclick="startTryout('tiu')">TIU (35 soal)</button>
+            <button class="btn btn-outline" onclick="startTryout('tkp')">TKP (45 soal)</button>
+          </div>
 
-        
-        
+          <h3>🧩 Latihan per Aspek <small style="font-weight:500;color:#64748b">(dari bank 2.500 soal)</small></h3>
+          <div class="aspect-panel">
+            <p style="font-size:0.8rem;color:#64748b;margin-bottom:8px;"><strong>TWK</strong></p>
+            <div class="chip-grid">
+              <button class="chip twk" onclick="startAspect('twk','Nasionalisme')">Nasionalisme<small>200 soal</small></button>
+              <button class="chip twk" onclick="startAspect('twk','Integritas')">Integritas<small>200 soal</small></button>
+              <button class="chip twk" onclick="startAspect('twk','Bela Negara')">Bela Negara<small>150 soal</small></button>
+              <button class="chip twk" onclick="startAspect('twk','Empat Konsensus Kebangsaan')">Empat Konsensus<small>150 soal</small></button>
+              <button class="chip twk" onclick="startAspect('twk','Bahasa Indonesia')">Bahasa Indonesia<small>150 soal</small></button>
+            </div>
+            <p style="font-size:0.8rem;color:#64748b;margin:12px 0 8px;"><strong>TIU</strong></p>
+            <div class="chip-grid">
+              <button class="chip tiu" onclick="startAspect('tiu','Verbal - Silogisme')">Silogisme<small>verbal</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Verbal - Penalaran Induktif')">Penalaran Induktif<small>verbal</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Verbal - Analitis')">Analitis<small>verbal</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Numerik - Deret')">Deret Angka<small>numerik</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Numerik - Berhitung')">Berhitung<small>numerik</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Numerik - Perbandingan & Cerita')">Perbandingan & Cerita<small>numerik</small></button>
+              <button class="chip tiu" onclick="startAspect('tiu','Figural')">Figural<small>serial/analogi</small></button>
+            </div>
+            <p style="font-size:0.8rem;color:#64748b;margin:12px 0 8px;"><strong>TKP</strong></p>
+            <div class="chip-grid">
+              <button class="chip tkp" onclick="startAspect('tkp','Pelayanan publik')">Pelayanan Publik<small>150 soal</small></button>
+              <button class="chip tkp" onclick="startAspect('tkp','Jejaring kerja')">Jejaring Kerja<small>150 soal</small></button>
+              <button class="chip tkp" onclick="startAspect('tkp','Sosial budaya')">Sosial Budaya<small>150 soal</small></button>
+              <button class="chip tkp" onclick="startAspect('tkp','Adaptasi TIK')">Adaptasi TIK<small>150 soal</small></button>
+              <button class="chip tkp" onclick="startAspect('tkp','Profesionalisme')">Profesionalisme<small>150 soal</small></button>
+              <button class="chip tkp" onclick="startAspect('tkp','Anti radikalisme')">Anti Radikalisme<small>150 soal</small></button>
+            </div>
+          </div>
+        </div>
+
         <div class="info-box" style="margin-top:12px;background:#eef2ff;border-color:#4f46e5;">
-          <strong>📦 Bank soal v1.2.0:</strong> <span id="bankStats">2.500 soal HOTS</span>
-          (TWK · TIU · TKP per aspek, soal uraian/situasi panjang).<br>
-          Mode tryout penuh tetap <strong>110 soal / 100 menit</strong> sesuai ketentuan BKN.
-          Soal latihan diambil dari bank lengkap dengan kunci diacak.
+          <strong>📦 Bank soal v1.2.1:</strong> <span id="bankStats">2.500 soal HOTS</span><br>
+          Tryout resmi <strong>110 soal / 100 menit</strong>. Latihan per aspek memakai bank lengkap (kunci diacak).
         </div>
 
         <div class="card" style="margin-top:16px;" id="materiBelajar">
@@ -586,7 +687,7 @@
     </div>
 
     <footer>
-      <strong>Tryout CAT SKD CPNS 2026</strong> · Versi <strong>1.2.0</strong><br>
+      <strong>Tryout CAT SKD CPNS 2026</strong> · Versi <strong>1.2.1</strong><br>
       Soal latihan HOTS sesuai KepmenPANRB 674/2026 · Ambang batas: TWK 65 · TIU 80 · TKP 166<br>
       Bank soal <strong>2.500+</strong> HOTS per aspek. Tryout resmi 110 soal. Versi berikutnya: 1.3.0 dst.
     </footer>
@@ -604,39 +705,57 @@
 
     const PASSING = { twk: 65, tiu: 80, tkp: 166 };
 
-    function startTryout(selectedMode) {
-      mode = selectedMode;
-      if (mode === 'full') {
-        currentQuestions = [...QUESTIONS.twk, ...QUESTIONS.tiu, ...QUESTIONS.tkp];
-        timeLeft = 100 * 60;
-      } else if (mode === 'twk') {
-        currentQuestions = QUESTIONS.twk;
-        timeLeft = Math.round(QUESTIONS.twk.length * 60);
-      } else if (mode === 'tiu') {
-        currentQuestions = QUESTIONS.tiu;
-        timeLeft = Math.round(QUESTIONS.tiu.length * 55);
-      } else {
-        currentQuestions = QUESTIONS.tkp;
-        timeLeft = Math.round(QUESTIONS.tkp.length * 50);
+    function beginQuiz(list, title, minutes) {
+      if (!list || !list.length) {
+        alert('Soal untuk mode ini belum tersedia.');
+        return;
       }
-
+      // acak urutan agar tidak monoton
+      currentQuestions = list.slice().sort(() => Math.random() - 0.5);
       answers = {};
       flags = {};
       currentIndex = 0;
+      timeLeft = Math.max(60, Math.round(minutes * 60));
 
       document.getElementById('homeScreen').style.display = 'none';
       document.getElementById('quizScreen').style.display = 'block';
       document.getElementById('resultScreen').style.display = 'none';
-
-      const totalQ = currentQuestions.length;
-      document.getElementById('quizTitle').textContent =
-        mode === 'full' ? `Full Tryout (${totalQ} soal)` :
-        mode === 'twk' ? `Latihan TWK (${totalQ} soal)` :
-        mode === 'tiu' ? `Latihan TIU (${totalQ} soal)` : `Latihan TKP (${totalQ} soal)`;
+      document.getElementById('quizTitle').textContent = title + ' (' + currentQuestions.length + ' soal)';
 
       renderQuestion();
       renderNav();
       startTimer();
+      window.scrollTo(0, 0);
+    }
+
+    function startTryout(selectedMode) {
+      mode = selectedMode;
+      if (mode === 'full') {
+        beginQuiz([...QUESTIONS.twk, ...QUESTIONS.tiu, ...QUESTIONS.tkp], 'Full Tryout', 100);
+      } else if (mode === 'twk') {
+        beginQuiz(QUESTIONS.twk.slice(), 'Latihan TWK', Math.max(25, QUESTIONS.twk.length * 0.9));
+      } else if (mode === 'tiu') {
+        beginQuiz(QUESTIONS.tiu.slice(), 'Latihan TIU', Math.max(25, QUESTIONS.tiu.length * 0.85));
+      } else if (mode === 'tkp') {
+        beginQuiz(QUESTIONS.tkp.slice(), 'Latihan TKP', Math.max(30, QUESTIONS.tkp.length * 0.75));
+      }
+    }
+
+    function startAspect(cat, aspek) {
+      mode = cat + ':' + aspek;
+      const bank = (typeof BANK_LENGKAP !== 'undefined' && BANK_LENGKAP[cat]) ? BANK_LENGKAP[cat] : QUESTIONS[cat];
+      let list = (bank || []).filter(q => q.aspek === aspek);
+      // fallback: partial match
+      if (!list.length) {
+        list = (bank || []).filter(q => (q.aspek || '').indexOf(aspek.split(' - ').pop()) >= 0 || aspek.indexOf(q.aspek) >= 0);
+      }
+      // limit max 50 per sesi aspek biar fokus (bisa diulang)
+      const maxN = 50;
+      if (list.length > maxN) {
+        list = list.slice().sort(() => Math.random() - 0.5).slice(0, maxN);
+      }
+      const mins = Math.max(15, Math.round(list.length * 0.8));
+      beginQuiz(list, aspek, mins);
     }
 
     function startTimer() {

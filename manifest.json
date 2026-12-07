@@ -1,7 +1,7 @@
 {
   "name": "Tryout CAT SKD CPNS 2026",
   "short_name": "Tryout SKD 1.2",
-  "description": "Latihan CAT SKD CPNS 2026 mirip BKN — Versi 1.2.0 | 110 soal HOTS sesuai KepmenPANRB 674/2026",
+  "description": "Latihan CAT SKD CPNS 2026 mirip BKN — Versi 1.2.1 | 110 soal HOTS sesuai KepmenPANRB 674/2026",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "background_color": "#1e40af",
   "theme_color": "#1e40af",
   "lang": "id",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "categories": ["education", "productivity"],
   "icons": [
     {
