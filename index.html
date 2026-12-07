@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tryout SKD 2026" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>Tryout CAT SKD CPNS 2026 v1.0.0</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #e8eef5;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #1e293b;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 12px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    .timer {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+    .timer.warning { background: #fef3c7; color: #92400e; }
+    .timer.danger { background: #fee2e2; color: #991b1b; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.7; } }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+      margin-bottom: 12px;
+    }
+
+    /* Home */
+    .home-screen h2 { margin-bottom: 10px; color: var(--primary); }
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      margin: 14px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 4px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 7px 14px; font-size: 0.85rem; }
+
+    /* ===== QUIZ LAYOUT: Kiri soal, Kanan nomor ===== */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .quiz-layout {
+        grid-template-columns: 1fr;
+      }
+      .nav-panel {
+        order: -1;
+        max-height: 200px;
+      }
+    }
+
+    .question-area {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+      min-height: 420px;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-twk { background: #dbeafe; color: #1e40af; }
+    .badge-tiu { background: #d1fae5; color: #065f46; }
+    .badge-tkp { background: #fef3c7; color: #92400e; }
+
+    .question-text {
+      font-size: 1.02rem;
+      margin-bottom: 18px;
+      line-height: 1.65;
+    }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .option:hover { border-color: #93c5fd; background: #f8fafc; }
+    .option.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .option input { margin-top: 3px; accent-color: var(--primary); }
+    .option-label { font-weight: 700; min-width: 22px; color: var(--primary); }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== PANEL NOMOR KANAN ===== */
+    .nav-panel {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .nav-panel h3 {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .nav-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      margin-bottom: 12px;
+      justify-content: center;
+    }
+    .nav-legend span {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .leg {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid #cbd5e1;
+      display: inline-block;
+    }
+    .leg.answered { background: #3b82f6; border-color: #3b82f6; }
+    .leg.current { background: #1e40af; border-color: #1e40af; }
+    .leg.flagged { background: #fbbf24; border-color: #f59e0b; }
+    .leg.empty { background: white; }
+
+    .question-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .q-btn {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: white;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.12s;
+    }
+    .q-btn:hover { border-color: #93c5fd; background: #f0f9ff; }
+    .q-btn.answered {
+      background: #3b82f6;
+      border-color: #2563eb;
+      color: white;
+    }
+    .q-btn.current {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: white;
+      box-shadow: 0 0 0 2px #93c5fd;
+    }
+    .q-btn.flagged {
+      background: #fbbf24;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+    .q-btn.flagged.answered {
+      background: #f59e0b;
+      color: white;
+    }
+    .q-btn.current.flagged {
+      box-shadow: 0 0 0 2px #fcd34d;
+    }
+
+    .nav-stats {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #64748b;
+      text-align: center;
+    }
+    .nav-stats strong { color: #1e293b; }
+
+    .finish-area {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* Result */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .score-card {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .score-card h3 { font-size: 0.85rem; color: #64748b; margin-bottom: 4px; }
+    .score-card .value { font-size: 1.7rem; font-weight: 700; }
+    .score-card .status { font-size: 0.8rem; margin-top: 4px; font-weight: 600; }
+    .pass { color: var(--success); }
+    .fail { color: var(--danger); }
+    .result-summary {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .result-summary.fail-summary {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 20px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HOME SCREEN -->
+    <div id="homeScreen">
+      <header>
+        <h1>Tryout CAT SKD CPNS 2026</h1>
+        <div style="font-size:0.88rem;opacity:0.9">Versi 1.0.0 · Mirip Sistem BKN</div>
+      </header>
+
+      <div class="card home-screen">
+        <h2>Latihan Seleksi Kompetensi Dasar
+          <span style="font-size:0.75rem;background:#1e40af;color:#fff;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">v1.0.0</span>
+        </h2>
+        <p>Aplikasi ini meniru format CAT BKN sesuai <strong>KepmenPANRB No. 674 Tahun 2026</strong>.</p>
+
+        <div class="info-box">
+          <strong>Referensi Resmi:</strong><br>
+          • <strong>PermenPANRB No. 18 Tahun 2026</strong> — Pengadaan Pegawai ASN<br>
+          • <strong>KepmenPANRB No. 674 Tahun 2026</strong> — Mekanisme Seleksi PNS & Nilai Ambang Batas SKD 2026<br><br>
+          <strong>Nilai Ambang Batas Kebutuhan Umum:</strong><br>
+          TWK ≥ <strong>65</strong> &nbsp;|&nbsp; TIU ≥ <strong>80</strong> &nbsp;|&nbsp; TKP ≥ <strong>166</strong><br>
+          Total soal: <strong>110</strong> (30 TWK + 35 TIU + 45 TKP) | Durasi: <strong>100 menit</strong> (CAT BKN)<br>
+          Nilai maksimal: TWK 150 · TIU 175 · TKP 225 · Total 550
+        </div>
+        <div class="info-box" style="background:#f0fdf4;border-color:#16a34a;">
+          <strong>Ringkasan Kisi-kisi SKD (Kepmen 674/2026):</strong><br>
+          <strong>TWK:</strong> Nasionalisme · Integritas · Bela Negara · Empat Konsensus · Bahasa Indonesia<br>
+          <strong>TIU:</strong> Verbal (silogisme, induktif, analitis) · Numerik (berhitung, deret, perbandingan, soal cerita) · Figural<br>
+          <strong>TKP:</strong> Pelayanan publik · Jejaring kerja · Sosial budaya · Adaptasi TIK · Profesionalisme · Anti radikalisme<br>
+          Soal latihan disusun level <strong>HOTS</strong> (analisis & penerapan) sesuai tujuan masing-masing aspek.
+        </div>
+
+        <p style="margin:12px 0 8px"><strong>Mode Latihan:</strong></p>
+        <button class="btn" onclick="startTryout('full')">Full Tryout 110 Soal (100 menit)</button>
+        <button class="btn btn-outline" onclick="startTryout('twk')">Hanya TWK</button>
+        <button class="btn btn-outline" onclick="startTryout('tiu')">Hanya TIU</button>
+        <button class="btn btn-outline" onclick="startTryout('tkp')">Hanya TKP</button>
+
+        <div class="info-box" style="margin-top:18px; background:#fefce8; border-color:#ca8a04;">
+          <strong>Catatan:</strong> Soal latihan original level HOTS sesuai kisi-kisi Kepmen 674/2026. Bukan soal asli BKN. Kunci diacak. Nomor dijawab tersimpan di panel kanan.
+        </div>
+        <div class="info-box" style="margin-top:12px; background:#eff6ff; border-color:#2563eb;">
+          <strong>📲 Cara pasang di HP (seperti aplikasi):</strong><br>
+          <strong>Android (Chrome):</strong> Buka file/link ini → menu ⋮ → <em>Pasang aplikasi</em> / <em>Add to Home screen</em><br>
+          <strong>iPhone (Safari):</strong> Tombol Bagikan → <em>Tambah ke Layar Utama</em><br>
+          Setelah dipasang, bisa dibuka offline tanpa browser.
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" style="display:none;">
+      <header>
+        <h1 id="quizTitle">Tryout SKD</h1>
+        <div class="timer" id="timerDisplay">100:00</div>
+      </header>
+
+      <div class="quiz-layout">
+        <!-- KIRI: Soal -->
+        <div class="question-area">
+          <div class="question-header">
+            <div>
+              <span class="badge" id="categoryBadge">TWK</span>
+              <span class="badge" id="aspekBadge" style="background:#f1f5f9;color:#334155;margin-left:6px;font-weight:600;">Nasionalisme</span>
+              <span style="margin-left:8px;font-weight:600" id="questionNumber">Soal 1 / 110</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="toggleFlag()" id="btnFlag">🚩 Tandai Ragu</button>
+          </div>
+
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="optionsContainer"></div>
+
+          <div class="nav-buttons">
+            <button class="btn btn-outline" onclick="prevQuestion()" id="btnPrev">← Sebelumnya</button>
+            <button class="btn" onclick="nextQuestion()" id="btnNext">Selanjutnya →</button>
+          </div>
+        </div>
+
+        <!-- KANAN: Panel Nomor Soal -->
+        <div class="nav-panel">
+          <h3>Nomor Soal</h3>
+          <div class="nav-legend">
+            <span><i class="leg empty"></i> Belum</span>
+            <span><i class="leg answered"></i> Dijawab</span>
+            <span><i class="leg current"></i> Aktif</span>
+            <span><i class="leg flagged"></i> Ragu</span>
+          </div>
+          <div class="question-nav" id="questionNav"></div>
+          <div class="nav-stats" id="navStats">
+            Dijawab: <strong>0</strong> / 110
+          </div>
+          <div class="finish-area">
+            <button class="btn btn-danger btn-sm" onclick="finishTryout()" style="width:100%">Selesai & Lihat Hasil</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="resultScreen" style="display:none;">
+      <header>
+        <h1>Hasil Tryout SKD</h1>
+      </header>
+
+      <div class="card">
+        <div id="resultSummary" class="result-summary"></div>
+        <div class="score-grid" id="scoreGrid"></div>
+        <div style="margin-top:20px; text-align:center">
+          <button class="btn" onclick="location.reload()">Coba Lagi</button>
+          <button class="btn btn-outline" onclick="showReview()">Lihat Pembahasan</button>
+        </div>
+      </div>
+
+      <div class="card" id="reviewSection" style="display:none;">
+        <h2 style="margin-bottom:14px">Pembahasan Soal</h2>
+        <div id="reviewContent"></div>
+      </div>
+    </div>
+
+    <footer>
+      <strong>Tryout CAT SKD CPNS 2026</strong> · Versi <strong>1.0.0</strong><br>
+      Soal latihan HOTS sesuai KepmenPANRB 674/2026 · Ambang batas: TWK 65 · TIU 80 · TKP 166<br>
+      Pembaruan berikutnya akan memakai nomor versi 1.1.0, 1.2.0, dst.
+    </footer>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let answers = {};
+    let flags = {};
+    let timerInterval = null;
+    let timeLeft = 0;
+    let mode = 'full';
+
+    const PASSING = { twk: 65, tiu: 80, tkp: 166 };
+
+    function startTryout(selectedMode) {
+      mode = selectedMode;
+      if (mode === 'full') {
+        currentQuestions = [...QUESTIONS.twk, ...QUESTIONS.tiu, ...QUESTIONS.tkp];
+        timeLeft = 100 * 60;
+      } else if (mode === 'twk') {
+        currentQuestions = QUESTIONS.twk;
+        timeLeft = Math.round(QUESTIONS.twk.length * 60);
+      } else if (mode === 'tiu') {
+        currentQuestions = QUESTIONS.tiu;
+        timeLeft = Math.round(QUESTIONS.tiu.length * 55);
+      } else {
+        currentQuestions = QUESTIONS.tkp;
+        timeLeft = Math.round(QUESTIONS.tkp.length * 50);
+      }
+
+      answers = {};
+      flags = {};
+      currentIndex = 0;
+
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('quizScreen').style.display = 'block';
+      document.getElementById('resultScreen').style.display = 'none';
+
+      const totalQ = currentQuestions.length;
+      document.getElementById('quizTitle').textContent =
+        mode === 'full' ? `Full Tryout (${totalQ} soal)` :
+        mode === 'twk' ? `Latihan TWK (${totalQ} soal)` :
+        mode === 'tiu' ? `Latihan TIU (${totalQ} soal)` : `Latihan TKP (${totalQ} soal)`;
+
+      renderQuestion();
+      renderNav();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finishTryout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const s = (timeLeft % 60).toString().padStart(2, '0');
+      const el = document.getElementById('timerDisplay');
+      el.textContent = `${m}:${s}`;
+      el.className = 'timer';
+      if (timeLeft <= 60) el.classList.add('danger');
+      else if (timeLeft <= 300) el.classList.add('warning');
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      document.getElementById('questionNumber').textContent = `Soal ${currentIndex + 1} / ${currentQuestions.length}`;
+
+      const badge = document.getElementById('categoryBadge');
+      badge.textContent = q.category.toUpperCase();
+      badge.className = 'badge badge-' + q.category;
+      const aspekEl = document.getElementById('aspekBadge');
+      if (aspekEl) {
+        aspekEl.textContent = q.aspek || '';
+        aspekEl.style.display = q.aspek ? 'inline-block' : 'none';
+      }
+
+      document.getElementById('questionText').innerHTML = q.text;
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      Object.keys(q.options).forEach(key => {
+        const div = document.createElement('div');
+        div.className = 'option' + (answers[currentIndex] === key ? ' selected' : '');
+        div.onclick = () => selectOption(key);
+        div.innerHTML = `
+          <input type="radio" name="opt" ${answers[currentIndex] === key ? 'checked' : ''}>
+          <span class="option-label">${key}.</span>
+          <span>${q.options[key]}</span>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('btnPrev').disabled = currentIndex === 0;
+      document.getElementById('btnNext').textContent =
+        currentIndex === currentQuestions.length - 1 ? 'Selesai →' : 'Selanjutnya →';
+
+      // Update flag button
+      const btnFlag = document.getElementById('btnFlag');
+      btnFlag.textContent = flags[currentIndex] ? '🚩 Batalkan Ragu' : '🚩 Tandai Ragu';
+    }
+
+    function selectOption(key) {
+      answers[currentIndex] = key;
+      renderQuestion();
+      renderNav();
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        renderNav();
+      } else {
+        finishTryout();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+        renderNav();
+      }
+    }
+
+    function toggleFlag() {
+      flags[currentIndex] = !flags[currentIndex];
+      renderQuestion();
+      renderNav();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('questionNav');
+      nav.innerHTML = '';
+      let answeredCount = 0;
+
+      currentQuestions.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        if (answers[i]) {
+          btn.classList.add('answered');
+          answeredCount++;
+        }
+        if (i === currentIndex) btn.classList.add('current');
+        if (flags[i]) btn.classList.add('flagged');
+        btn.textContent = i + 1;
+        btn.title = `Soal ${i + 1}` + (answers[i] ? ' (sudah dijawab)' : '') + (flags[i] ? ' [ragu]' : '');
+        btn.onclick = () => {
+          currentIndex = i;
+          renderQuestion();
+          renderNav();
+        };
+        nav.appendChild(btn);
+      });
+
+      document.getElementById('navStats').innerHTML =
+        `Dijawab: <strong>${answeredCount}</strong> / ${currentQuestions.length}`;
+    }
+
+    function finishTryout() {
+      clearInterval(timerInterval);
+      document.getElementById('quizScreen').style.display = 'none';
+      document.getElementById('resultScreen').style.display = 'block';
+
+      let scores = { twk: 0, tiu: 0, tkp: 0 };
+      let details = [];
+
+      currentQuestions.forEach((q, i) => {
+        const userAns = answers[i];
+        let point = 0;
+        if (q.category === 'tkp') {
+          point = userAns ? (q.scores[userAns] || 0) : 0;
+        } else {
+          point = (userAns === q.answer) ? 5 : 0;
+        }
+        scores[q.category] += point;
+        details.push({ q, userAns, point, correct: q.category === 'tkp' ? null : q.answer });
+      });
+
+      const nTwk = currentQuestions.filter(q => q.category === 'twk').length;
+      const nTiu = currentQuestions.filter(q => q.category === 'tiu').length;
+      const nTkp = currentQuestions.filter(q => q.category === 'tkp').length;
+      const scaled = {
+        twk: nTwk > 0 ? Math.round(PASSING.twk * (nTwk / 30)) : PASSING.twk,
+        tiu: nTiu > 0 ? Math.round(PASSING.tiu * (nTiu / 35)) : PASSING.tiu,
+        tkp: nTkp > 0 ? Math.round(PASSING.tkp * (nTkp / 45)) : PASSING.tkp
+      };
+
+      const total = scores.twk + scores.tiu + scores.tkp;
+      let summaryHtml = '';
+      if (mode === 'full') {
+        const pTwk = scores.twk >= scaled.twk;
+        const pTiu = scores.tiu >= scaled.tiu;
+        const pTkp = scores.tkp >= scaled.tkp;
+        const allPass = pTwk && pTiu && pTkp;
+        summaryHtml = `
+          <h3 style="margin-bottom:8px">${allPass ? '✅ Memenuhi Ambang Batas' : '❌ Belum Memenuhi Ambang Batas'}</h3>
+          <p>Ambang batas: TWK ${scaled.twk} · TIU ${scaled.tiu} · TKP ${scaled.tkp} (proporsional / resmi 65·80·166)</p>
+        `;
+        document.getElementById('resultSummary').className = 'result-summary' + (allPass ? '' : ' fail-summary');
+      } else {
+        summaryHtml = `<h3>Latihan ${mode.toUpperCase()} selesai</h3>`;
+      }
+      document.getElementById('resultSummary').innerHTML = summaryHtml;
+
+      let gridHtml = '';
+      ['twk','tiu','tkp'].forEach(cat => {
+        if (mode !== 'full' && mode !== cat) return;
+        const sc = scores[cat];
+        const pass = mode === 'full' ? sc >= scaled[cat] : sc >= PASSING[cat];
+        gridHtml += `
+          <div class="score-card">
+            <h3>${cat.toUpperCase()}</h3>
+            <div class="value">${sc}</div>
+            <div class="status ${pass ? 'pass' : 'fail'}">
+              ${pass ? '✓ Lolos' : '✗ Belum'} (target ${mode==='full'?scaled[cat]:PASSING[cat]})
+            </div>
+          </div>
+        `;
+      });
+      if (mode === 'full') {
+        gridHtml += `
+          <div class="score-card">
+            <h3>TOTAL</h3>
+            <div class="value">${total}</div>
+            <div class="status">dari 550</div>
+          </div>
+        `;
+      }
+      document.getElementById('scoreGrid').innerHTML = gridHtml;
+      window.reviewData = details;
+    }
+
+    function showReview() {
+      const section = document.getElementById('reviewSection');
+      section.style.display = 'block';
+      let html = '';
+      window.reviewData.forEach((item, i) => {
+        const q = item.q;
+        html += `
+          <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e2e8f0">
+            <div style="font-weight:600;margin-bottom:6px">Soal ${i+1} [${q.category.toUpperCase()}] · <span style="color:#64748b;font-weight:500">${q.aspek||''}</span></div>
+            <div style="margin-bottom:8px">${q.text}</div>
+            <div style="font-size:0.9rem">
+              Jawaban kamu: <strong>${item.userAns || '(kosong)'}</strong>
+              ${q.category !== 'tkp' ? ` · Kunci: <strong>${q.answer}</strong>` : ''}
+              · Skor: <strong>${item.point}</strong>
+            </div>
+            ${q.explanation ? `<div style="margin-top:6px;font-size:0.88rem;color:#475569"><em>${q.explanation}</em></div>` : ''}
+          </div>
+        `;
+      });
+      document.getElementById('reviewContent').innerHTML = html;
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+
+  <!-- Banner pasang di HP -->
+  <div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#1e40af;color:#fff;padding:14px 16px;z-index:9999;box-shadow:0 -4px 12px rgba(0,0,0,.2);font-family:system-ui,sans-serif;">
+    <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="font-size:0.92rem;line-height:1.4;">
+        <strong>Pasang di HP</strong><br>
+        <span style="opacity:.9;font-size:0.85rem;">Bisa dipakai offline seperti aplikasi biasa</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnInstall" style="background:#fff;color:#1e40af;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Pasang Aplikasi</button>
+        <button id="btnInstallClose" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:10px 12px;border-radius:8px;cursor:pointer;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Service Worker untuk offline + install
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW gagal:', err));
+      });
+    }
+
+    // Install prompt (Android/Chrome)
+    let deferredPrompt = null;
+    const banner = document.getElementById('installBanner');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!localStorage.getItem('hideInstallBanner')) {
+        banner.style.display = 'block';
+      }
+    });
+    document.getElementById('btnInstall').addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        alert('Di iPhone/iPad: buka di Safari → tombol Bagikan → "Tambah ke Layar Utama".\n\nDi Android: buka di Chrome → menu ⋮ → "Pasang aplikasi" / "Add to Home screen".');
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.style.display = 'none';
+    });
+    document.getElementById('btnInstallClose').addEventListener('click', () => {
+      banner.style.display = 'none';
+      localStorage.setItem('hideInstallBanner', '1');
+    });
+
+    // Fallback: show tip on mobile if no beforeinstallprompt
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      setTimeout(() => {
+        if (!deferredPrompt && !localStorage.getItem('hideInstallBanner') && !window.matchMedia('(display-mode: standalone)').matches) {
+          banner.style.display = 'block';
+        }
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

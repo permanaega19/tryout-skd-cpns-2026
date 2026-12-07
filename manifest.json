@@ -1,0 +1,28 @@
+{
+  "name": "Tryout CAT SKD CPNS 2026",
+  "short_name": "Tryout SKD 1.0",
+  "description": "Latihan CAT SKD CPNS 2026 mirip BKN — Versi 1.0.0 | 110 soal HOTS sesuai KepmenPANRB 674/2026",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1e40af",
+  "theme_color": "#1e40af",
+  "lang": "id",
+  "version": "1.0.0",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
